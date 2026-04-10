@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absensi Pembina Ekstra</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #111b2e;
+      --muted: #8ea0c0;
+      --text: #e9f0ff;
+      --accent: #4ea1ff;
+      --danger: #ff5c7a;
+      --ok: #39d98a;
+      --warn: #ffc44d;
+      --purple: #a78bfa;
+      --line: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 10% 0%, #172a52 0%, var(--bg) 45%, #050913 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    
+    /* ==================== LOGIN PAGE ==================== */
+    .login-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-box {
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 40px 32px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+    .login-box .logo {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .login-box .logo .icon {
+      font-size: 48px;
+      margin-bottom: 8px;
+    }
+    .login-box .logo h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+    .login-box .logo p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .login-box label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+    .login-box input, .login-box select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(10, 16, 30, 0.6);
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    .login-box input:focus, .login-box select:focus {
+      border-color: var(--accent);
+    }
+    .login-box button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #06101f;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .login-box button:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+    .login-box .error {
+      background: rgba(255, 92, 122, 0.15);
+      border: 1px solid rgba(255, 92, 122, 0.3);
+      color: #ff8a9e;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .login-box .info {
+      margin-top: 20px;
+      padding: 14px;
+      background: rgba(78, 161, 255, 0.1);
+      border: 1px solid rgba(78, 161, 255, 0.2);
+      border-radius: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .login-box .info strong {
+      color: var(--text);
+    }
+    
+    /* ==================== MAIN APP ==================== */
+    .app-container { display: none; }
+    .app-container.show { display: block; }
+    
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 16px; }
+    
+    /* Header */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .app-header .title h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+    }
+    .app-header .title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .app-header .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .app-header .user-badge {
+      padding: 8px 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .app-header .user-badge .role {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .app-header .user-badge .name {
+      font-weight: 700;
+    }
+    .app-header .user-badge.admin {
+      border-color: rgba(167, 139, 250, 0.4);
+      background: rgba(167, 139, 250, 0.1);
+    }
+    .app-header .user-badge.pembina {
+      border-color: rgba(57, 217, 138, 0.4);
+      background: rgba(57, 217, 138, 0.1);
+    }
+    
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #06101f;
+      border-color: var(--accent);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .card h2 .icon { font-size: 20px; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+    select, input, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(10, 16, 30, 0.55);
+      color: var(--text);
+      outline: none;
+      font-size: 14px;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 70px; resize: vertical; }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    button {
+      border: 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: #06101f;
+      background: var(--accent);
+      font-weight: 650;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    button:hover { opacity: 0.9; transform: translateY(-1px); }
+    button.secondary { background: rgba(255, 255, 255, 0.12); color: var(--text); border: 1px solid var(--line); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.success { background: var(--ok); color: #06101f; }
+    button.purple { background: var(--purple); color: #06101f; }
+    button.warn { background: var(--warn); color: #06101f; }
+    button.sm { padding: 6px 10px; font-size: 12px; }
+
+    .note { margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { color: #cfe0ff; font-weight: 700; background: rgba(255, 255, 255, 0.05); }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .pill.ok { border-color: rgba(57, 217, 138, 0.35); background: rgba(57, 217, 138, 0.12); color: #39d98a; }
+    .pill.warn { border-color: rgba(255, 196, 77, 0.35); background: rgba(255, 196, 77, 0.12); color: #ffc44d; }
+    .pill.danger { border-color: rgba(255, 92, 122, 0.35); background: rgba(255, 92, 122, 0.12); color: #ff5c7a; }
+    .pill.info { border-color: rgba(78, 161, 255, 0.35); background: rgba(78, 161, 255, 0.12); color: #4ea1ff; }
+
+    .split { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .small { font-size: 12px; color: var(--muted); }
+
+    .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+    @media (max-width: 820px) { .kpi { grid-template-columns: repeat(2, 1fr); } }
+    .kpi .box {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      text-align: center;
+    }
+    .kpi .val { font-size: 22px; font-weight: 800; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .kpi .box.ok .val { color: var(--ok); }
+    .kpi .box.warn .val { color: var(--warn); }
+    .kpi .box.danger .val { color: var(--danger); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: linear-gradient(180deg, #1a2744, #111b2e);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h3 { margin: 0 0 16px; font-size: 18px; }
+    .modal-close {
+      float: right;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    .item-list { margin-top: 12px; }
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .item-row .name { font-weight: 600; }
+    .item-row .sub-info { font-size: 12px; color: var(--muted); }
+    .item-row .btns { display: flex; gap: 6px; }
+
+    .empty-msg {
+      text-align: center;
+      padding: 30px;
+      color: var(--muted);
+    }
+
+    .scroll-table { overflow-x: auto; }
+    
+    /* Welcome card */
+    .welcome-card {
+      background: linear-gradient(135deg, rgba(78, 161, 255, 0.15), rgba(167, 139, 250, 0.15));
+      border: 1px solid rgba(78, 161, 255, 0.3);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .welcome-card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+    .welcome-card p {
+      margin: 0;
+      color: var(--muted);
+    }
+    
+    /* Admin user management */
+    .user-table td, .user-table th {
+      padding: 12px 10px;
+    }
+    .user-table .role-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .user-table .role-badge.admin {
+      background: rgba(167, 139, 250, 0.2);
+      color: #a78bfa;
+    }
+    .user-table .role-badge.pembina {
+      background: rgba(57, 217, 138, 0.2);
+      color: #39d98a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN PAGE ==================== -->
+  <div class="login-container" id="loginPage">
+    <div class="login-box">
+      <div class="logo">
+        <div class="icon">📋</div>
+        <h1>Absensi Pembina Ekstra</h1>
+        <p>Silakan login untuk melanjutkan</p>
+      </div>
+
+      <div class="error" id="loginError"></div>
+
+      <div>
+        <label>Login Sebagai</label>
+        <select id="loginRole">
+          <option value="admin">👑 Admin</option>
+          <option value="pembina">👨‍🏫 Pembina</option>
+        </select>
+      </div>
+
+      <div id="adminLoginFields">
+        <div>
+          <label>Username</label>
+          <input type="text" id="adminUsername" placeholder="Masukkan username" />
+        </div>
+        <div>
+          <label>Password</label>
+          <input type="password" id="adminPassword" placeholder="Masukkan password" />
+        </div>
+      </div>
+
+      <div id="pembinaLoginFields" style="display:none;">
+        <div>
+          <label>Pilih Nama Pembina</label>
+          <select id="pembinaSelect"></select>
+        </div>
+        <div>
+          <label>Password</label>
+          <input type="password" id="pembinaPassword" placeholder="Masukkan password" />
+        </div>
+      </div>
+
+      <button id="btnLogin">🔐 Login</button>
+
+      <div class="info">
+        <strong>Info Default Login:</strong><br>
+        • Admin: <code>admin</code> / <code>admin123</code><br>
+        • Pembina: Pilih nama, password default <code>123456</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP ==================== -->
+  <div class="app-container" id="appContainer">
+    <div class="wrap">
+      <!-- Header -->
+      <div class="app-header">
+        <div class="title">
+          <h1>📋 Absensi Pembina Ekstra</h1>
+          <p id="headerSubtitle">Panel Admin</p>
+        </div>
+        <div class="user-info">
+          <div class="user-badge" id="userBadge">
+            <div class="role">Admin</div>
+            <div class="name">Administrator</div>
+          </div>
+          <button class="danger sm" id="btnLogout">🚪 Logout</button>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs" id="tabsContainer"></div>
+
+      <!-- ==================== ADMIN TABS ==================== -->
+      <div id="adminTabs">
+        <!-- Tab: Dashboard Admin -->
+        <div id="tab-dashboard" class="tab-content">
+          <div class="welcome-card">
+            <h2>👋 Selamat Datang, Admin!</h2>
+            <p>Anda memiliki akses penuh untuk mengelola data ekstra, pembina, dan melihat semua rekap absensi.</p>
+          </div>
+
+          <div class="grid">
+            <div class="card">
+              <h2><span class="icon">📊</span> Statistik Keseluruhan</h2>
+              <div class="kpi">
+                <div class="box">
+                  <div class="val" id="admTotal">0</div>
+                  <div class="lbl">Total Absensi</div>
+                </div>
+                <div class="box ok">
+                  <div class="val" id="admHadir">0</div>
+                  <div class="lbl">Hadir</div>
+                </div>
+                <div class="box warn">
+                  <div class="val" id="admIzinSakit">0</div>
+                  <div class="lbl">Izin + Sakit</div>
+                </div>
+                <div class="box danger">
+                  <div class="val" id="admAlpa">0</div>
+                  <div class="lbl">Alpa</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2><span class="icon">📈</span> Data Master</h2>
+              <div class="kpi">
+                <div class="box">
+                  <div class="val" id="admJmlEkstra">0</div>
+                  <div class="lbl">Ekstra</div>
+                </div>
+                <div class="box">
+                  <div class="val" id="admJmlPembina">0</div>
+                  <div class="lbl">Pembina</div>
+                </div>
+                <div class="box">
+                  <div class="val" id="admJmlJenjang">0</div>
+                  <div class="lbl">Jenjang</div>
+                </div>
+                <div class="box">
+                  <div class="val" id="admJmlUser">0</div>
+                  <div class="lbl">User</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Semua Absensi -->
+        <div id="tab-semua-absensi" class="tab-content">
+          <div class="card">
+            <div class="split">
+              <h2><span class="icon">📜</span> Semua Riwayat Absensi</h2>
+              <div class="actions" style="margin:0">
+                <button class="purple sm" id="btnDownloadSemuaPDF">📄 Download PDF</button>
+              </div>
+            </div>
+
+            <div class="row" style="margin-top: 12px;">
+              <div>
+                <label>Filter Pembina</label>
+                <select id="admFilterPembina">
+                  <option value="">-- Semua Pembina --</option>
+                </select>
+              </div>
+              <div>
+                <label>Filter Bulan</label>
+                <input id="admFilterBulan" type="month" />
+              </div>
+            </div>
+
+            <div class="scroll-table">
+              <table id="tblAdmRiwayat">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Jam</th>
+                    <th>Jenjang</th>
+                    <th>Ekstra</th>
+                    <th>Pembina</th>
+                    <th>Status</th>
+                    <th>Catatan</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div id="emptyAdmRiwayat" class="empty-msg" style="display:none;">
+              Belum ada data absensi.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Rekap -->
+        <div id="tab-rekap" class="tab-content">
+          <div class="card">
+            <div class="split">
+              <h2><span class="icon">📊</span> Rekapitulasi Semua Pembina</h2>
+              <div class="actions" style="margin:0">
+                <button class="purple sm" id="btnDownloadRekapPDF">📄 Download PDF</button>
+                <button class="danger sm" id="btnHapusSemua">🗑️ Hapus Semua</button>
+              </div>
+            </div>
+
+            <div class="scroll-table">
+              <table id="tblRekap">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Pembina</th>
+                    <th>Ekstra</th>
+                    <th>Hadir</th>
+                    <th>Izin</th>
+                    <th>Sakit</th>
+                    <th>Alpa</th>
+                    <th>Total</th>
+                    <th>% Hadir</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Kelola Data -->
+        <div id="tab-kelola" class="tab-content">
+          <div class="grid">
+            <!-- Kelola Ekstra -->
+            <div class="card">
+              <h2><span class="icon">🎯</span> Kelola Ekstrakurikuler</h2>
+              <div class="row">
+                <div>
+                  <label>Nama Ekstra</label>
+                  <input id="inputEkstra" type="text" placeholder="Contoh: Basket" />
+                </div>
+                <div>
+                  <label>Pembina</label>
+                  <select id="inputEkstraPembina"></select>
+                </div>
+              </div>
+              <input type="hidden" id="editEkstraId" value="" />
+              <div class="actions">
+                <button class="success" id="btnTambahEkstra">➕ Tambah</button>
+                <button class="secondary" id="btnBatalEkstra" style="display:none;">Batal</button>
+              </div>
+              <div class="item-list" id="listEkstra"></div>
+            </div>
+
+            <!-- Kelola Pembina -->
+            <div class="card">
+              <h2><span class="icon">👨‍🏫</span> Kelola Pembina</h2>
+              <div>
+                <label>Nama Pembina</label>
+                <input id="inputPembina" type="text" placeholder="Contoh: Ahmad Fauzi" />
+              </div>
+              <input type="hidden" id="editPembinaId" value="" />
+              <div class="actions">
+                <button class="success" id="btnTambahPembina">➕ Tambah</button>
+                <button class="secondary" id="btnBatalPembina" style="display:none;">Batal</button>
+              </div>
+              <div class="item-list" id="listPembina"></div>
+            </div>
+          </div>
+
+          <!-- Kelola Jenjang -->
+          <div class="card">
+            <h2><span class="icon">🏫</span> Kelola Jenjang</h2>
+            <div class="row">
+              <div>
+                <label>Nama Jenjang</label>
+                <input id="inputJenjang" type="text" placeholder="Contoh: SMA Negeri 1" />
+              </div>
+              <div style="display:flex; align-items:flex-end;">
+                <button class="success" id="btnTambahJenjang">➕ Tambah</button>
+              </div>
+            </div>
+            <input type="hidden" id="editJenjangId" value="" />
+            <button class="secondary" id="btnBatalJenjang" style="display:none; margin-top:8px;">Batal</button>
+            <div class="item-list" id="listJenjang"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Kelola User -->
+        <div id="tab-users" class="tab-content">
+          <div class="card">
+            <h2><span class="icon">👥</span> Kelola User & Password</h2>
+            
+            <div class="row">
+              <div>
+                <label>Username</label>
+                <input id="inputUsername" type="text" placeholder="Username baru" />
+              </div>
+              <div>
+                <label>Password</label>
+                <input id="inputUserPassword" type="text" placeholder="Password" />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label>Role</label>
+                <select id="inputUserRole">
+                  <option value="admin">Admin</option>
+                  <option value="pembina">Pembina</option>
+                </select>
+              </div>
+              <div id="userPembinaLinkDiv">
+                <label>Link ke Pembina</label>
+                <select id="inputUserPembinaLink">
+                  <option value="">-- Tidak Terkait --</option>
+                </select>
+              </div>
+            </div>
+            <input type="hidden" id="editUserId" value="" />
+            <div class="actions">
+              <button class="success" id="btnTambahUser">➕ Tambah User</button>
+              <button class="secondary" id="btnBatalUser" style="display:none;">Batal</button>
+            </div>
+
+            <div class="scroll-table">
+              <table class="user-table" id="tblUsers">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Terkait Pembina</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="note">
+              <strong>Catatan:</strong> User dengan role "Pembina" harus di-link ke data pembina agar bisa absen sendiri.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PEMBINA TABS ==================== -->
+      <div id="pembinaTabs" style="display:none;">
+        <!-- Tab: Dashboard Pembina -->
+        <div id="tab-pembina-dashboard" class="tab-content">
+          <div class="welcome-card">
+            <h2>👋 Selamat Datang, <span id="welcomePembinaName">Pembina</span>!</h2>
+            <p>Ini adalah dashboard absensi pribadi Anda. Anda bisa input absen dan melihat rekap kehadiran Anda.</p>
+          </div>
+
+          <div class="grid">
+            <!-- Form Absensi -->
+            <div class="card">
+              <h2><span class="icon">✏️</span> Input Absensi</h2>
+
+              <div class="row">
+                <div>
+                  <label>Ekstra Anda</label>
+                  <select id="pEkstra"></select>
+                </div>
+                <div>
+                  <label>Jenjang</label>
+                  <select id="pJenjang"></select>
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>Tanggal</label>
+                  <input id="pTanggal" type="date" />
+                </div>
+                <div>
+                  <label>Jam</label>
+                  <input id="pJam" type="time" step="1" />
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>Status</label>
+                  <select id="pStatus">
+                    <option value="Hadir">✅ Hadir</option>
+                    <option value="Izin">📝 Izin</option>
+                    <option value="Sakit">🤒 Sakit</option>
+                    <option value="Alpa">❌ Alpa</option>
+                  </select>
+                </div>
+                <div></div>
+              </div>
+
+              <div>
+                <label>Catatan (opsional)</label>
+                <textarea id="pCatatan" placeholder="Kegiatan yang dilakukan..."></textarea>
+              </div>
+
+              <div class="actions">
+                <button id="btnPSimpan">💾 Simpan Absensi</button>
+                <button class="secondary" id="btnPReset">🔄 Reset</button>
+              </div>
+            </div>
+
+            <!-- Statistik Pribadi -->
+            <div class="card">
+              <h2><span class="icon">📊</span> Statistik Absensi Saya</h2>
+              <div class="kpi">
+                <div class="box">
+                  <div class="val" id="pTotal">0</div>
+                  <div class="lbl">Total</div>
+                </div>
+                <div class="box ok">
+                  <div class="val" id="pHadir">0</div>
+                  <div class="lbl">Hadir</div>
+                </div>
+                <div class="box warn">
+                  <div class="val" id="pIzinSakit">0</div>
+                  <div class="lbl">Izin+Sakit</div>
+                </div>
+                <div class="box danger">
+                  <div class="val" id="pAlpa">0</div>
+                  <div class="lbl">Alpa</div>
+                </div>
+              </div>
+
+              <div style="margin-top: 16px; text-align: center;">
+                <div style="font-size: 14px; color: var(--muted);">Persentase Kehadiran</div>
+                <div style="font-size: 36px; font-weight: 800; color: var(--ok);" id="pPersenHadir">0%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Riwayat Pembina -->
+        <div id="tab-pembina-riwayat" class="tab-content">
+          <div class="card">
+            <div class="split">
+              <h2><span class="icon">📜</span> Riwayat Absensi Saya</h2>
+              <div class="actions" style="margin:0">
+                <button class="purple sm" id="btnPDownloadPDF">📄 Download PDF</button>
+              </div>
+            </div>
+
+            <div class="row" style="margin-top: 12px;">
+              <div>
+                <label>Filter Bulan</label>
+                <input id="pFilterBulan" type="month" />
+              </div>
+              <div></div>
+            </div>
+
+            <div class="scroll-table">
+              <table id="tblPRiwayat">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Jam</th>
+                    <th>Jenjang</th>
+                    <th>Ekstra</th>
+                    <th>Status</th>
+                    <th>Catatan</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div id="emptyPRiwayat" class="empty-msg" style="display:none;">
+              Belum ada data absensi.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Ubah Password -->
+        <div id="tab-pembina-password" class="tab-content">
+          <div class="card" style="max-width: 500px;">
+            <h2><span class="icon">🔐</span> Ubah Password</h2>
+
+            <div>
+              <label>Password Lama</label>
+              <input id="pOldPassword" type="password" placeholder="Masukkan password lama" />
+            </div>
+            <div style="margin-top: 12px;">
+              <label>Password Baru</label>
+              <input id="pNewPassword" type="password" placeholder="Masukkan password baru" />
+            </div>
+            <div style="margin-top: 12px;">
+              <label>Konfirmasi Password Baru</label>
+              <input id="pConfirmPassword" type="password" placeholder="Ulangi password baru" />
+            </div>
+
+            <div class="actions">
+              <button class="success" id="btnUbahPassword">💾 Simpan Password</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT ABSENSI (Admin) -->
+  <div class="modal-overlay" id="modalEdit">
+    <div class="modal">
+      <button class="modal-close" id="closeModal">&times;</button>
+      <h3>✏️ Edit Data Absensi</h3>
+      
+      <div class="row">
+        <div>
+          <label>Ekstra</label>
+          <select id="editEkstra"></select>
+        </div>
+        <div>
+          <label>Pembina</label>
+          <select id="editPembinaSelect"></select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Jenjang</label>
+          <select id="editJenjang"></select>
+        </div>
+        <div>
+          <label>Tanggal</label>
+          <input id="editTanggal" type="date" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Status</label>
+          <select id="editStatus">
+            <option value="Hadir">✅ Hadir</option>
+            <option value="Izin">📝 Izin</option>
+            <option value="Sakit">🤒 Sakit</option>
+            <option value="Alpa">❌ Alpa</option>
+          </select>
+        </div>
+        <div>
+          <label>Jam</label>
+          <input id="editJam" type="time" step="1" />
+        </div>
+      </div>
+
+      <div>
+        <label>Catatan</label>
+        <textarea id="editCatatan"></textarea>
+      </div>
+
+      <input type="hidden" id="editAbsensiId" />
+
+      <div class="actions">
+        <button class="success" id="btnUpdateAbsensi">💾 Update</button>
+        <button class="secondary" id="btnCancelEdit">Batal</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// =========================
+// STORAGE KEYS
+// =========================
+const STORAGE = {
+  absensi: "absensi_data_v3",
+  ekstra: "ekstra_data_v3",
+  pembina: "pembina_data_v3",
+  jenjang: "jenjang_data_v3",
+  mapping: "mapping_ekstra_pembina_v3",
+  users: "users_data_v3",
+  session: "current_session_v3"
+};
+
+// =========================
+// DEFAULT DATA
+// =========================
+const DEFAULT_EKSTRA = [
+  { id: "e1", nama: "Pramuka" },
+  { id: "e2", nama: "Padusa" },
+  { id: "e3", nama: "Volly Ball" }
+];
+
+const DEFAULT_PEMBINA = [
+  { id: "p1", nama: "Abd. Ghafur" },
+  { id: "p2", nama: "Erva'atun Fashihah" },
+  { id: "p3", nama: "Acep" }
+];
+
+const DEFAULT_JENJANG = [
+  { id: "j1", nama: "MI. Bahrul Ulum" },
+  { id: "j2", nama: "MTs Syafiiyah" },
+  { id: "j3", nama: "MA. Bahrulum" }
+];
+
+const DEFAULT_MAPPING = {
+  "e1": "p1",
+  "e2": "p2",
+  "e3": "p3"
+};
+
+const DEFAULT_USERS = [
+  { id: "u0", username: "admin", password: "admin123", role: "admin", pembinaId: null },
+  { id: "u1", username: "ghafur", password: "123456", role: "pembina", pembinaId: "p1" },
+  { id: "u2", username: "erva", password: "123456", role: "pembina", pembinaId: "p2" },
+  { id: "u3", username: "acep", password: "123456", role: "pembina", pembinaId: "p3" }
+];
+
+// =========================
+// HELPERS
+// =========================
+const $ = (id) => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function nowTime() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")}`;
+}
+
+function load(key, defaultVal) {
+  try {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : defaultVal;
+  } catch { return defaultVal; }
+}
+
+function save(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+function statusPill(status) {
+  const map = {
+    "Hadir": '<span class="pill ok">✅ Hadir</span>',
+    "Izin": '<span class="pill info">📝 Izin</span>',
+    "Sakit": '<span class="pill warn">🤒 Sakit</span>',
+    "Alpa": '<span class="pill danger">❌ Alpa</span>'
+  };
+  return map[status] || status;
+}
+
+// =========================
+// DATA LOADERS
+// =========================
+function getEkstra() { return load(STORAGE.ekstra, DEFAULT_EKSTRA); }
+function getPembina() { return load(STORAGE.pembina, DEFAULT_PEMBINA); }
+function getJenjang() { return load(STORAGE.jenjang, DEFAULT_JENJANG); }
+function getMapping() { return load(STORAGE.mapping, DEFAULT_MAPPING); }
+function getAbsensi() { return load(STORAGE.absensi, []); }
+function getUsers() { return load(STORAGE.users, DEFAULT_USERS); }
+function getSession() { return load(STORAGE.session, null); }
+
+function saveEkstra(data) { save(STORAGE.ekstra, data); }
+function savePembina(data) { save(STORAGE.pembina, data); }
+function saveJenjang(data) { save(STORAGE.jenjang, data); }
+function saveMapping(data) { save(STORAGE.mapping, data); }
+function saveAbsensi(data) { save(STORAGE.absensi, data); }
+function saveUsers(data) { save(STORAGE.users, data); }
+function saveSession(data) { save(STORAGE.session, data); }
+function clearSession() { localStorage.removeItem(STORAGE.session); }
+
+// =========================
+// INIT DEFAULT DATA
+// =========================
+function initDefaults() {
+  if (!localStorage.getItem(STORAGE.ekstra)) saveEkstra(DEFAULT_EKSTRA);
+  if (!localStorage.getItem(STORAGE.pembina)) savePembina(DEFAULT_PEMBINA);
+  if (!localStorage.getItem(STORAGE.jenjang)) saveJenjang(DEFAULT_JENJANG);
+  if (!localStorage.getItem(STORAGE.mapping)) saveMapping(DEFAULT_MAPPING);
+  if (!localStorage.getItem(STORAGE.users)) saveUsers(DEFAULT_USERS);
+}
+
+// =========================
+// LOGIN SYSTEM
+// =========================
+let currentUser = null;
+
+function fillPembinaLogin() {
+  const pembina = getPembina();
+  $("pembinaSelect").innerHTML = pembina.map(p => 
+    `<option value="${p.id}">${p.nama}</option>`
+  ).join("");
+}
+
+$("loginRole").addEventListener("change", () => {
+  const role = $("loginRole").value;
+  if (role === "admin") {
+    $("adminLoginFields").style.display = "block";
+    $("pembinaLoginFields").style.display = "none";
+  } else {
+    $("adminLoginFields").style.display = "none";
+    $("pembinaLoginFields").style.display = "block";
+  }
+});
+
+$("btnLogin").addEventListener("click", () => {
+  const role = $("loginRole").value;
+  const users = getUsers();
+  let user = null;
+
+  if (role === "admin") {
+    const username = $("adminUsername").value.trim();
+    const password = $("adminPassword").value;
+    user = users.find(u => u.username === username && u.password === password && u.role === "admin");
+  } else {
+    const pembinaId = $("pembinaSelect").value;
+    const password = $("pembinaPassword").value;
+    user = users.find(u => u.pembinaId === pembinaId && u.password === password && u.role === "pembina");
+  }
+
+  if (!user) {
+    $("loginError").textContent = "❌ Username/Password salah!";
+    $("loginError").style.display = "block";
+    return;
+  }
+
+  $("loginError").style.display = "none";
+  saveSession({ userId: user.id, role: user.role, pembinaId: user.pembinaId });
+  loadApp();
+});
+
+function loadApp() {
+  const session = getSession();
+  if (!session) {
+    $("loginPage").style.display = "flex";
+    $("appContainer").classList.remove("show");
+    return;
+  }
+
+  const users = getUsers();
+  currentUser = users.find(u => u.id === session.userId);
+  
+  if (!currentUser) {
+    clearSession();
+    $("loginPage").style.display = "flex";
+    $("appContainer").classList.remove("show");
+    return;
+  }
+
+  $("loginPage").style.display = "none";
+  $("appContainer").classList.add("show");
+
+  if (currentUser.role === "admin") {
+    loadAdminPanel();
+  } else {
+    loadPembinaPanel();
+  }
+}
+
+$("btnLogout").addEventListener("click", () => {
+  if (!confirm("Yakin ingin logout?")) return;
+  clearSession();
+  currentUser = null;
+  location.reload();
+});
+
+// =========================
+// ADMIN PANEL
+// =========================
+function loadAdminPanel() {
+  $("headerSubtitle").textContent = "Panel Admin - Akses Penuh";
+  $("userBadge").className = "user-badge admin";
+  $("userBadge").innerHTML = `
+    <div class="role">👑 Admin</div>
+    <div class="name">${currentUser.username}</div>
+  `;
+
+  $("adminTabs").style.display = "block";
+  $("pembinaTabs").style.display = "none";
+
+  // Setup tabs
+  $("tabsContainer").innerHTML = `
+    <button class="tab-btn active" data-tab="dashboard">🏠 Dashboard</button>
+    <button class="tab-btn" data-tab="semua-absensi">📜 Semua Absensi</button>
+    <button class="tab-btn" data-tab="rekap">📊 Rekap</button>
+    <button class="tab-btn" data-tab="kelola">⚙️ Kelola Data</button>
+    <button class="tab-btn" data-tab="users">👥 User</button>
+  `;
+
+  setupTabs();
+  refreshAdminData();
+}
+
+function setupTabs() {
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      const tabId = `tab-${btn.dataset.tab}`;
+      if ($(tabId)) $(tabId).classList.add("active");
+    });
+  });
+  // Activate first tab
+  document.querySelector(".tab-btn")?.click();
+}
+
+function refreshAdminData() {
+  populateAdminDropdowns();
+  renderAdminDashboard();
+  renderAdminRiwayat();
+  renderRekap();
+  renderKelolaEkstra();
+  renderKelolaPembina();
+  renderKelolaJenjang();
+  renderUsers();
+}
+
+function populateAdminDropdowns() {
+  const ekstra = getEkstra();
+  const pembina = getPembina();
+  const jenjang = getJenjang();
+
+  // Edit modal
+  $("editEkstra").innerHTML = ekstra.map(e => `<option value="${e.id}">${e.nama}</option>`).join("");
+  $("editJenjang").innerHTML = jenjang.map(j => `<option value="${j.id}">${j.nama}</option>`).join("");
+  $("editPembinaSelect").innerHTML = pembina.map(p => `<option value="${p.id}">${p.nama}</option>`).join("");
+
+  // Kelola
+  $("inputEkstraPembina").innerHTML = pembina.map(p => `<option value="${p.id}">${p.nama}</option>`).join("");
+  
+  // User link
+  $("inputUserPembinaLink").innerHTML = '<option value="">-- Tidak Terkait --</option>' +
+    pembina.map(p => `<option value="${p.id}">${p.nama}</option>`).join("");
+
+  // Filter
+  $("admFilterPembina").innerHTML = '<option value="">-- Semua Pembina --</option>' +
+    pembina.map(p => `<option value="${p.id}">${p.nama}</option>`).join("");
+}
+
+function renderAdminDashboard() {
+  const absensi = getAbsensi();
+  const total = absensi.length;
+  const hadir = absensi.filter(a => a.status === "Hadir").length;
+  const izin = absensi.filter(a => a.status === "Izin").length;
+  const sakit = absensi.filter(a => a.status === "Sakit").length;
+  const alpa = absensi.filter(a => a.status === "Alpa").length;
+
+  $("admTotal").textContent = total;
+  $("admHadir").textContent = hadir;
+  $("admIzinSakit").textContent = izin + sakit;
+  $("admAlpa").textContent = alpa;
+
+  $("admJmlEkstra").textContent = getEkstra().length;
+  $("admJmlPembina").textContent = getPembina().length;
+  $("admJmlJenjang").textContent = getJenjang().length;
+  $("admJmlUser").textContent = getUsers().length;
+}
+
+function renderAdminRiwayat() {
+  const absensi = getAbsensi();
+  const ekstra = getEkstra();
+  const pembina = getPembina();
+  const jenjang = getJenjang();
+
+  const filterP = $("admFilterPembina").value;
+  const filterB = $("admFilterBulan").value;
+
+  let filtered = absensi;
+  if (filterP) filtered = filtered.filter(a => a.pembinaId === filterP);
+  if (filterB) filtered = filtered.filter(a => a.tanggal.startsWith(filterB));
+
+  filtered.sort((a, b) => `${b.tanggal} ${b.jam}`.localeCompare(`${a.tanggal} ${a.jam}`));
+
+  const tbody = $("tblAdmRiwayat").querySelector("tbody");
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = "";
+    $("emptyAdmRiwayat").style.display = "block";
+    return;
+  }
+
+  $("emptyAdmRiwayat").style.display = "none";
+
+  tbody.innerHTML = filtered.map(a => {
+    const e = ekstra.find(x => x.id === a.ekstraId);
+    const p = pembina.find(x => x.id === a.pembinaId);
+    const j = jenjang.find(x => x.id === a.jenjangId);
+    return `
+      <tr>
+        <td>${a.tanggal}</td>
+        <td>${a.jam}</td>
+        <td>${j ? j.nama : '-'}</td>
+        <td>${e ? e.nama : '-'}</td>
+        <td>${p ? p.nama : '-'}</td>
+        <td>${statusPill(a.status)}</td>
+        <td>${(a.catatan || '-').replace(/</g, '&lt;')}</td>
+        <td>
+          <button class="warn sm" onclick="openEditModal('${a.id}')">✏️</button>
+          <button class="danger sm" onclick="hapusAbsensi('${a.id}')">🗑️</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+$("admFilterPembina").addEventListener("change", renderAdminRiwayat);
+$("admFilterBulan").addEventListener("change", renderAdminRiwayat);
+
+function renderRekap() {
+  const absensi = getAbsensi();
+  const ekstra = getEkstra();
+  const pembina = getPembina();
+
+  const map = new Map();
+  for (const a of absensi) {
+    const key = `${a.pembinaId}||${a.ekstraId}`;
+    if (!map.has(key)) {
+      map.set(key, { pembinaId: a.pembinaId, ekstraId: a.ekstraId, Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0, Total: 0 });
+    }
+    const obj = map.get(key);
+    obj[a.status] = (obj[a.status] || 0) + 1;
+    obj.Total++;
+  }
+
+  const rekap = Array.from(map.values());
+  const tbody = $("tblRekap").querySelector("tbody");
+
+  tbody.innerHTML = rekap.map((r, i) => {
+    const p = pembina.find(x => x.id === r.pembinaId);
+    const e = ekstra.find(x => x.id === r.ekstraId);
+    const persen = r.Total > 0 ? ((r.Hadir / r.Total) * 100).toFixed(1) : 0;
+    return `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${p ? p.nama : '-'}</td>
+        <td>${e ? e.nama : '-'}</td>
+        <td>${r.Hadir}</td>
+        <td>${r.Izin}</td>
+        <td>${r.Sakit}</td>
+        <td>${r.Alpa}</td>
+        <td><b>${r.Total}</b></td>
+        <td>${persen}%</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// =========================
+// KELOLA EKSTRA
+// =========================
+function renderKelolaEkstra() {
+  const ekstra = getEkstra();
+  const pembina = getPembina();
+  const mapping = getMapping();
+  const container = $("listEkstra");
+
+  if (ekstra.length === 0) {
+    container.innerHTML = '<div class="empty-msg">Belum ada data ekstra.</div>';
+    return;
+  }
+
+  container.innerHTML = ekstra.map(e => {
+    const pId = mapping[e.id];
+    const p = pembina.find(x => x.id === pId);
+    return `
+      <div class="item-row">
+        <div>
+          <div class="name">${e.nama}</div>
+          <div class="sub-info">Pembina: ${p ? p.nama : '-'}</div>
+        </div>
+        <div class="btns">
+          <button class="warn sm" onclick="editEkstra('${e.id}')">✏️</button>
+          <button class="danger sm" onclick="hapusEkstra('${e.id}')">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+$("btnTambahEkstra").addEventListener("click", () => {
+  const nama = $("inputEkstra").value.trim();
+  const pembinaId = $("inputEkstraPembina").value;
+  if (!nama) return alert("Nama ekstra tidak boleh kosong!");
+
+  const ekstra = getEkstra();
+  const mapping = getMapping();
+  const editId = $("editEkstraId").value;
+
+  if (editId) {
+    const idx = ekstra.findIndex(e => e.id === editId);
+    if (idx !== -1) ekstra[idx].nama = nama;
+    mapping[editId] = pembinaId;
+    $("editEkstraId").value = "";
+    $("btnTambahEkstra").textContent = "➕ Tambah";
+    $("btnBatalEkstra").style.display = "none";
+  } else {
+    const id = uid();
+    ekstra.push({ id, nama });
+    mapping[id] = pembinaId;
+  }
+
+  saveEkstra(ekstra);
+  saveMapping(mapping);
+  $("inputEkstra").value = "";
+  refreshAdminData();
+});
+
+window.editEkstra = function(id) {
+  const ekstra = getEkstra();
+  const mapping = getMapping();
+  const e = ekstra.find(x => x.id === id);
+  if (!e) return;
+
+  $("inputEkstra").value = e.nama;
+  $("inputEkstraPembina").value = mapping[id] || "";
+  $("editEkstraId").value = id;
+  $("btnTambahEkstra").textContent = "💾 Update";
+  $("btnBatalEkstra").style.display = "inline-block";
+};
+
+$("btnBatalEkstra").addEventListener("click", () => {
+  $("inputEkstra").value = "";
+  $("editEkstraId").value = "";
+  $("btnTambahEkstra").textContent = "➕ Tambah";
+  $("btnBatalEkstra").style.display = "none";
+});
+
+window.hapusEkstra = function(id) {
+  if (!confirm("Yakin hapus ekstra ini?")) return;
+  let ekstra = getEkstra().filter(e => e.id !== id);
+  let mapping = getMapping();
+  delete mapping[id];
+  saveEkstra(ekstra);
+  saveMapping(mapping);
+  refreshAdminData();
+};
+
+// =========================
+// KELOLA PEMBINA
+// =========================
+function renderKelolaPembina() {
+  const pembina = getPembina();
+  const container = $("listPembina");
+
+  if (pembina.length === 0) {
+    container.innerHTML = '<div class="empty-msg">Belum ada data pembina.</div>';
+    return;
+  }
+
+  container.innerHTML = pembina.map(p => `
+    <div class="item-row">
+      <div class="name">${p.nama}</div>
+      <div class="btns">
+        <button class="warn sm" onclick="editPembina('${p.id}')">✏️</button>
+        <button class="danger sm" onclick="hapusPembina('${p.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+$("btnTambahPembina").addEventListener("click", () => {
+  const nama = $("inputPembina").value.trim();
+  if (!nama) return alert("Nama pembina tidak boleh kosong!");
+
+  const pembina = getPembina();
+  const editId = $("editPembinaId").value;
+
+  if (editId) {
+    const idx = pembina.findIndex(p => p.id === editId);
+    if (idx !== -1) pembina[idx].nama = nama;
+    $("editPembinaId").value = "";
+    $("btnTambahPembina").textContent = "➕ Tambah";
+    $("btnBatalPembina").style.display = "none";
+  } else {
+    pembina.push({ id: uid(), nama });
+  }
+
+  savePembina(pembina);
+  $("inputPembina").value = "";
+  refreshAdminData();
+});
+
+window.editPembina = function(id) {
+  const pembina = getPembina();
+  const p = pembina.find(x => x.id === id);
+  if (!p) return;
+
+  $("inputPembina").value = p.nama;
+  $("editPembinaId").value = id;
+  $("btnTambahPembina").textContent = "💾 Update";
+  $("btnBatalPembina").style.display = "inline-block";
+};
+
+$("btnBatalPembina").addEventListener("click", () => {
+  $("inputPembina").value = "";
+  $("editPembinaId").value = "";
+  $("btnTambahPembina").textContent = "➕ Tambah";
+  $("btnBatalPembina").style.display = "none";
+});
+
+window.hapusPembina = function(id) {
+  if (!confirm("Yakin hapus pembina ini?")) return;
+  let pembina = getPembina().filter(p => p.id !== id);
+  savePembina(pembina);
+  refreshAdminData();
+};
+
+// =========================
+// KELOLA JENJANG
+// =========================
+function renderKelolaJenjang() {
+  const jenjang = getJenjang();
+  const container = $("listJenjang");
+
+  if (jenjang.length === 0) {
+    container.innerHTML = '<div class="empty-msg">Belum ada data jenjang.</div>';
+    return;
+  }
+
+  container.innerHTML = jenjang.map(j => `
+    <div class="item-row">
+      <div class="name">${j.nama}</div>
+      <div class="btns">
+        <button class="warn sm" onclick="editJenjang('${j.id}')">✏️</button>
+        <button class="danger sm" onclick="hapusJenjang('${j.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+$("btnTambahJenjang").addEventListener("click", () => {
+  const nama = $("inputJenjang").value.trim();
+  if (!nama) return alert("Nama jenjang tidak boleh kosong!");
+
+  const jenjang = getJenjang();
+  const editId = $("editJenjangId").value;
+
+  if (editId) {
+    const idx = jenjang.findIndex(j => j.id === editId);
+    if (idx !== -1) jenjang[idx].nama = nama;
+    $("editJenjangId").value = "";
+    $("btnTambahJenjang").textContent = "➕ Tambah";
+    $("btnBatalJenjang").style.display = "none";
+  } else {
+    jenjang.push({ id: uid(), nama });
+  }
+
+  saveJenjang(jenjang);
+  $("inputJenjang").value = "";
+  refreshAdminData();
+});
+
+window.editJenjang = function(id) {
+  const jenjang = getJenjang();
+  const j = jenjang.find(x => x.id === id);
+  if (!j) return;
+
+  $("inputJenjang").value = j.nama;
+  $("editJenjangId").value = id;
+  $("btnTambahJenjang").textContent = "💾 Update";
+  $("btnBatalJenjang").style.display = "inline-block";
+};
+
+$("btnBatalJenjang").addEventListener("click", () => {
+  $("inputJenjang").value = "";
+  $("editJenjangId").value = "";
+  $("btnTambahJenjang").textContent = "➕ Tambah";
+  $("btnBatalJenjang").style.display = "none";
+});
+
+window.hapusJenjang = function(id) {
+  if (!confirm("Yakin hapus jenjang ini?")) return;
+  let jenjang = getJenjang().filter(j => j.id !== id);
+  saveJenjang(jenjang);
+  refreshAdminData();
+};
+
+// =========================
+// KELOLA USERS
+// =========================
+function renderUsers() {
+  const users = getUsers();
+  const pembina = getPembina();
+  const tbody = $("tblUsers").querySelector("tbody");
+
+  tbody.innerHTML = users.map(u => {
+    const p = pembina.find(x => x.id === u.pembinaId);
+    const roleBadge = u.role === "admin" 
+      ? '<span class="role-badge admin">Admin</span>'
+      : '<span class="role-badge pembina">Pembina</span>';
+    return `
+      <tr>
+        <td>${u.username}</td>
+        <td>${roleBadge}</td>
+        <td>${p ? p.nama : '-'}</td>
+        <td>
+          <button class="warn sm" onclick="editUser('${u.id}')">✏️</button>
+          ${u.id !== currentUser.id ? `<button class="danger sm" onclick="hapusUser('${u.id}')">🗑️</button>` : ''}
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+$("inputUserRole").addEventListener("change", () => {
+  $("userPembinaLinkDiv").style.display = $("inputUserRole").value === "pembina" ? "block" : "none";
+});
+
+$("btnTambahUser").addEventListener("click", () => {
+  const username = $("inputUsername").value.trim();
+  const password = $("inputUserPassword").value;
+  const role = $("inputUserRole").value;
+  const pembinaId = role === "pembina" ? $("inputUserPembinaLink").value : null;
+
+  if (!username || !password) return alert("Username dan password wajib diisi!");
+
+  const users = getUsers();
+  const editId = $("editUserId").value;
+
+  if (editId) {
+    const idx = users.findIndex(u => u.id === editId);
+    if (idx !== -1) {
+      users[idx].username = username;
+      users[idx].password = password;
+      users[idx].role = role;
+      users[idx].pembinaId = pembinaId;
+    }
+    $("editUserId").value = "";
+    $("btnTambahUser").textContent = "➕ Tambah User";
+    $("btnBatalUser").style.display = "none";
+  } else {
+    if (users.find(u => u.username === username)) {
+      return alert("Username sudah digunakan!");
+    }
+    users.push({ id: uid(), username, password, role, pembinaId });
+  }
+
+  saveUsers(users);
+  $("inputUsername").value = "";
+  $("inputUserPassword").value = "";
+  refreshAdminData();
+});
+
+window.editUser = function(id) {
+  const users = getUsers();
+  const u = users.find(x => x.id === id);
+  if (!u) return;
+
+  $("inputUsername").value = u.username;
+  $("inputUserPassword").value = u.password;
+  $("inputUserRole").value = u.role;
+  $("inputUserPembinaLink").value = u.pembinaId || "";
+  $("userPembinaLinkDiv").style.display = u.role === "pembina" ? "block" : "none";
+  $("editUserId").value = id;
+  $("btnTambahUser").textContent = "💾 Update User";
+  $("btnBatalUser").style.display = "inline-block";
+};
+
+$("btnBatalUser").addEventListener("click", () => {
+  $("inputUsername").value = "";
+  $("inputUserPassword").value = "";
+  $("editUserId").value = "";
+  $("btnTambahUser").textContent = "➕ Tambah User";
+  $("btnBatalUser").style.display = "none";
+});
+
+window.hapusUser = function(id) {
+  if (!confirm("Yakin hapus user ini?")) return;
+  let users = getUsers().filter(u => u.id !== id);
+  saveUsers(users);
+  refreshAdminData();
+};
+
+// =========================
+// EDIT MODAL (Admin)
+// =========================
+window.openEditModal = function(id) {
+  const absensi = getAbsensi();
+  const a = absensi.find(x => x.id === id);
+  if (!a) return;
+
+  populateAdminDropdowns();
+
+  $("editAbsensiId").value = a.id;
+  $("editEkstra").value = a.ekstraId;
+  $("editPembinaSelect").value = a.pembinaId;
+  $("editJenjang").value = a.jenjangId;
+  $("editTanggal").value = a.tanggal;
+  $("editJam").value = a.jam;
+  $("editStatus").value = a.status;
+  $("editCatatan").value = a.catatan || "";
+
+  $("modalEdit").classList.add("show");
+};
+
+function closeModal() {
+  $("modalEdit").classList.remove("show");
+}
+
+$("closeModal").addEventListener("click", closeModal);
+$("btnCancelEdit").addEventListener("click", closeModal);
+$("modalEdit").addEventListener("click", (e) => {
+  if (e.target === $("modalEdit")) closeModal();
+});
+
+$("btnUpdateAbsensi").addEventListener("click", () => {
+  const id = $("editAbsensiId").value;
+  let absensi = getAbsensi();
+  const idx = absensi.findIndex(a => a.id === id);
+  if (idx === -1) return;
+
+  absensi[idx] = {
+    ...absensi[idx],
+    ekstraId: $("editEkstra").value,
+    pembinaId: $("editPembinaSelect").value,
+    jenjangId: $("editJenjang").value,
+    tanggal: $("editTanggal").value,
+    jam: $("editJam").value,
+    status: $("editStatus").value,
+    catatan: $("editCatatan").value.trim()
+  };
+
+  saveAbsensi(absensi);
+  closeModal();
+  refreshAdminData();
+  alert("✅ Data berhasil diupdate!");
+});
+
+window.hapusAbsensi = function(id) {
+  if (!confirm("Yakin hapus data absensi ini?")) return;
+  let absensi = getAbsensi().filter(a => a.id !== id);
+  saveAbsensi(absensi);
+  refreshAdminData();
+};
+
+$("btnHapusSemua").addEventListener("click", () => {
+  if (!confirm("⚠️ YAKIN hapus SEMUA data absensi?")) return;
+  saveAbsensi([]);
+  refreshAdminData();
+});
+
+// =========================
+// PEMBINA PANEL
+// =========================
+function loadPembinaPanel() {
+  const pembina = getPembina();
+  const p = pembina.find(x => x.id === currentUser.pembinaId);
+  const namaPembina = p ? p.nama : "Pembina";
+
+  $("headerSubtitle").textContent = "Dashboard Pembina";
+  $("userBadge").className = "user-badge pembina";
+  $("userBadge").innerHTML = `
+    <div class="role">👨‍🏫 Pembina</div>
+    <div class="name">${namaPembina}</div>
+  `;
+
+  $("welcomePembinaName").textContent = namaPembina;
+
+  $("adminTabs").style.display = "none";
+  $("pembinaTabs").style.display = "block";
+
+  // Setup tabs
+  $("tabsContainer").innerHTML = `
+    <button class="tab-btn active" data-tab="pembina-dashboard">🏠 Dashboard</button>
+    <button class="tab-btn" data-tab="pembina-riwayat">📜 Riwayat</button>
+    <button class="tab-btn" data-tab="pembina-password">🔐 Ubah Password</button>
+  `;
+
+  setupTabs();
+  populatePembinaForm();
+  refreshPembinaData();
+}
+
+function populatePembinaForm() {
+  const ekstra = getEkstra();
+  const jenjang = getJenjang();
+  const mapping = getMapping();
+
+  // Get ekstra terkait pembina ini
+  const myEkstraIds = Object.keys(mapping).filter(eId => mapping[eId] === currentUser.pembinaId);
+  const myEkstra = ekstra.filter(e => myEkstraIds.includes(e.id));
+
+  if (myEkstra.length > 0) {
+    $("pEkstra").innerHTML = myEkstra.map(e => `<option value="${e.id}">${e.nama}</option>`).join("");
+  } else {
+    // Jika tidak ada mapping, tampilkan semua ekstra
+    $("pEkstra").innerHTML = ekstra.map(e => `<option value="${e.id}">${e.nama}</option>`).join("");
+  }
+
+  $("pJenjang").innerHTML = jenjang.map(j => `<option value="${j.id}">${j.nama}</option>`).join("");
+  $("pTanggal").value = todayISO();
+  $("pJam").value = nowTime();
+}
+
+function refreshPembinaData() {
+  renderPembinaStats();
+  renderPembinaRiwayat();
+}
+
+function getMyAbsensi() {
+  return getAbsensi().filter(a => a.pembinaId === currentUser.pembinaId);
+}
+
+function renderPembinaStats() {
+  const myAbsensi = getMyAbsensi();
+  const total = myAbsensi.length;
+  const hadir = myAbsensi.filter(a => a.status === "Hadir").length;
+  const izin = myAbsensi.filter(a => a.status === "Izin").length;
+  const sakit = myAbsensi.filter(a => a.status === "Sakit").length;
+  const alpa = myAbsensi.filter(a => a.status === "Alpa").length;
+  const persen = total > 0 ? ((hadir / total) * 100).toFixed(1) : 0;
+
+  $("pTotal").textContent = total;
+  $("pHadir").textContent = hadir;
+  $("pIzinSakit").textContent = izin + sakit;
+  $("pAlpa").textContent = alpa;
+  $("pPersenHadir").textContent = persen + "%";
+}
+
+function renderPembinaRiwayat() {
+  const ekstra = getEkstra();
+  const jenjang = getJenjang();
+  const filterB = $("pFilterBulan").value;
+
+  let myAbsensi = getMyAbsensi();
+  if (filterB) myAbsensi = myAbsensi.filter(a => a.tanggal.startsWith(filterB));
+
+  myAbsensi.sort((a, b) => `${b.tanggal} ${b.jam}`.localeCompare(`${a.tanggal} ${a.jam}`));
+
+  const tbody = $("tblPRiwayat").querySelector("tbody");
+
+  if (myAbsensi.length === 0) {
+    tbody.innerHTML = "";
+    $("emptyPRiwayat").style.display = "block";
+    return;
+  }
+
+  $("emptyPRiwayat").style.display = "none";
+
+  tbody.innerHTML = myAbsensi.map(a => {
+    const e = ekstra.find(x => x.id === a.ekstraId);
+    const j = jenjang.find(x => x.id === a.jenjangId);
+    return `
+      <tr>
+        <td>${a.tanggal}</td>
+        <td>${a.jam}</td>
+        <td>${j ? j.nama : '-'}</td>
+        <td>${e ? e.nama : '-'}</td>
+        <td>${statusPill(a.status)}</td>
+        <td>${(a.catatan || '-').replace(/</g, '&lt;')}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+$("pFilterBulan").addEventListener("change", renderPembinaRiwayat);
+
+$("btnPSimpan").addEventListener("click", () => {
+  const data = {
+    id: uid(),
+    ekstraId: $("pEkstra").value,
+    pembinaId: currentUser.pembinaId,
+    jenjangId: $("pJenjang").value,
+    tanggal: $("pTanggal").value || todayISO(),
+    jam: $("pJam").value || nowTime(),
+    status: $("pStatus").value,
+    catatan: $("pCatatan").value.trim()
+  };
+
+  const absensi = getAbsensi();
+  absensi.push(data);
+  saveAbsensi(absensi);
+
+  $("pCatatan").value = "";
+  $("pJam").value = nowTime();
+  refreshPembinaData();
+  alert("✅ Absensi berhasil disimpan!");
+});
+
+$("btnPReset").addEventListener("click", () => {
+  $("pTanggal").value = todayISO();
+  $("pJam").value = nowTime();
+  $("pStatus").value = "Hadir";
+  $("pCatatan").value = "";
+});
+
+// Ubah Password Pembina
+$("btnUbahPassword").addEventListener("click", () => {
+  const oldPass = $("pOldPassword").value;
+  const newPass = $("pNewPassword").value;
+  const confirmPass = $("pConfirmPassword").value;
+
+  if (!oldPass || !newPass || !confirmPass) {
+    return alert("Semua field wajib diisi!");
+  }
+
+  if (newPass !== confirmPass) {
+    return alert("Password baru tidak cocok!");
+  }
+
+  const users = getUsers();
+  const idx = users.findIndex(u => u.id === currentUser.id);
+
+  if (idx === -1 || users[idx].password !== oldPass) {
+    return alert("Password lama salah!");
+  }
+
+  users[idx].password = newPass;
+  saveUsers(users);
+
+  $("pOldPassword").value = "";
+  $("pNewPassword").value = "";
+  $("pConfirmPassword").value = "";
+
+  alert("✅ Password berhasil diubah!");
+});
+
+// =========================
+// PDF EXPORT
+// =========================
+function generateAdminPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF("l");
+
+  const absensi = getAbsensi();
+  const ekstra = getEkstra();
+  const pembina = getPembina();
+  const jenjang = getJenjang();
+
+  const filterP = $("admFilterPembina").value;
+  const filterB = $("admFilterBulan").value;
+
+  let filtered = absensi;
+  if (filterP) filtered = filtered.filter(a => a.pembinaId === filterP);
+  if (filterB) filtered = filtered.filter(a => a.tanggal.startsWith(filterB));
+
+  filtered.sort((a, b) => `${b.tanggal} ${b.jam}`.localeCompare(`${a.tanggal} ${a.jam}`));
+
+  doc.setFontSize(16);
+  doc.text("RIWAYAT ABSENSI PEMBINA EKSTRA", 148, 15, { align: "center" });
+  doc.setFontSize(10);
+  doc.text(`Tanggal Cetak: ${new Date().toLocaleDateString("id-ID")}`, 148, 22, { align: "center" });
+
+  const rows = filtered.map((a, i) => {
+    const e = ekstra.find(x => x.id === a.ekstraId);
+    const p = pembina.find(x => x.id === a.pembinaId);
+    const j = jenjang.find(x => x.id === a.jenjangId);
+    return [i + 1, a.tanggal, a.jam, j?.nama || '-', e?.nama || '-', p?.nama || '-', a.status, a.catatan || '-'];
+  });
+
+  doc.autoTable({
+    startY: 28,
+    head: [["No", "Tanggal", "Jam", "Jenjang", "Ekstra", "Pembina", "Status", "Catatan"]],
+    body: rows,
+    styles: { fontSize: 8 },
+    headStyles: { fillColor: [78, 161, 255] }
+  });
+
+  doc.save(`riwayat-absensi-${todayISO()}.pdf`);
+}
+
+function generateRekapPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  const absensi = getAbsensi();
+  const ekstra = getEkstra();
+  const pembina = getPembina();
+
+  doc.setFontSize(16);
+  doc.text("REKAPITULASI ABSENSI PEMBINA EKSTRA", 105, 15, { align: "center" });
+  doc.setFontSize(10);
+  doc.text(`Tanggal Cetak: ${new Date().toLocaleDateString("id-ID")}`, 105, 22, { align: "center" });
+
+  const map = new Map();
+  for (const a of absensi) {
+    const key = `${a.pembinaId}||${a.ekstraId}`;
+    if (!map.has(key)) {
+      map.set(key, { pembinaId: a.pembinaId, ekstraId: a.ekstraId, Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0, Total: 0 });
+    }
+    const obj = map.get(key);
+    obj[a.status] = (obj[a.status] || 0) + 1;
+    obj.Total++;
+  }
+
+  const rows = Array.from(map.values()).map((r, i) => {
+    const p = pembina.find(x => x.id === r.pembinaId);
+    const e = ekstra.find(x => x.id === r.ekstraId);
+    const persen = r.Total > 0 ? ((r.Hadir / r.Total) * 100).toFixed(1) + "%" : "0%";
+    return [i + 1, p?.nama || '-', e?.nama || '-', r.Hadir, r.Izin, r.Sakit, r.Alpa, r.Total, persen];
+  });
+
+  doc.autoTable({
+    startY: 30,
+    head: [["No", "Pembina", "Ekstra", "Hadir", "Izin", "Sakit", "Alpa", "Total", "% Hadir"]],
+    body: rows,
+    styles: { fontSize: 9 },
+    headStyles: { fillColor: [78, 161, 255] }
+  });
+
+  doc.save(`rekap-absensi-${todayISO()}.pdf`);
+}
+
+function generatePembinaPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  const pembina = getPembina();
+  const ekstra = getEkstra();
+  const jenjang = getJenjang();
+  const p = pembina.find(x => x.id === currentUser.pembinaId);
+
+  const filterB = $("pFilterBulan").value;
+  let myAbsensi = getMyAbsensi();
+  if (filterB) myAbsensi = myAbsensi.filter(a => a.tanggal.startsWith(filterB));
+  myAbsensi.sort((a, b) => `${b.tanggal} ${b.jam}`.localeCompare(`${a.tanggal} ${a.jam}`));
+
+  doc.setFontSize(16);
+  doc.text("RIWAYAT ABSENSI PEMBINA", 105, 15, { align: "center" });
+  doc.setFontSize(12);
+  doc.text(`Nama: ${p?.nama || '-'}`, 14, 28);
+  doc.setFontSize(10);
+  doc.text(`Tanggal Cetak: ${new Date().toLocaleDateString("id-ID")}`, 14, 35);
+
+  const rows = myAbsensi.map((a, i) => {
+    const e = ekstra.find(x => x.id === a.ekstraId);
+    const j = jenjang.find(x => x.id === a.jenjangId);
+    return [i + 1, a.tanggal, a.jam, j?.nama || '-', e?.nama || '-', a.status, a.catatan || '-'];
+  });
+
+  doc.autoTable({
+    startY: 42,
+    head: [["No", "Tanggal", "Jam", "Jenjang", "Ekstra", "Status", "Catatan"]],
+    body: rows,
+    styles: { fontSize: 9 },
+    headStyles: { fillColor: [57, 217, 138] }
+  });
+
+  doc.save(`absensi-saya-${todayISO()}.pdf`);
+}
+
+$("btnDownloadSemuaPDF").addEventListener("click", generateAdminPDF);
+$("btnDownloadRekapPDF").addEventListener("click", generateRekapPDF);
+$("btnPDownloadPDF").addEventListener("click", generatePembinaPDF);
+
+// =========================
+// INIT
+// =========================
+initDefaults();
+fillPembinaLogin();
+loadApp();
+
+// Update time
+setInterval(() => {
+  if (document.activeElement !== $("pJam")) {
+    $("pJam").value = nowTime();
+  }
+}, 1000);
+</script>
+</body>
+</html>
